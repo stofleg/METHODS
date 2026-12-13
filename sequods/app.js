@@ -4,7 +4,8 @@
    de l'ODS9 qui la contient, puis valider « Trouvé » ou « Abandon ».
    Les séquences viennent de seq_data.js (scripts/gen_sequods_data.js) : seules
    y figurent celles qu'aucune forme jouable ne contient en dehors de l'entrée
-   cible et de ses propres flexions.
+   cible et de ses propres flexions ; le mot que forme la séquence elle-même
+   ne compte pas comme réponse (WAX seul ne suffit pas).
    Persistance : localStorage seulement (pas de synchro entre appareils). */
 
 const LS_KEY = "sequods-v1";
@@ -128,7 +129,7 @@ function renderHome(){
     m.appendChild(b);
   }
   m.appendChild(el("p",null,"Une séquence de "+curN+" lettres s'affiche : trouve l'unique entrée de l'ODS9 "+
-    "qui la contient. Aucune autre forme jouable ne contient la séquence, hormis les flexions de cette entrée."));
+    "qui la contient. Le mot que forme la séquence elle-même, s'il existe, ne compte pas."));
 }
 
 /* ── Partie ── */

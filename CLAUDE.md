@@ -43,7 +43,7 @@
 
 ## SEQUODS (sous-app)
 - PWA dans `sequods/`, déclinaison de FLASHODS : une séquence de 3 ou 4 lettres s'affiche, il faut trouver l'unique entrée qui la contient (Trouvé / Abandon).
-- Liste des séquences précalculée dans `sequods/seq_data.js` par `node scripts/gen_sequods_data.js` (à relancer seulement si `data.js` change) : séquences qu'aucune forme jouable ne contient hors l'entrée cible et ses flexions. Réutilise le filtre `isMereInflectionEntry` de `flashods/app.js`.
+- Liste des séquences précalculée dans `sequods/seq_data.js` par `node scripts/gen_sequods_data.js` (à relancer seulement si `data.js` change) : séquences qu'aucune forme jouable ne contient hors l'entrée cible et ses flexions. Le mot que forme la séquence elle-même ne compte pas comme réponse (WAX, contenue seulement dans WAX, est exclue ; BUZZ → BUZZER est proposée). Réutilise le filtre `isMereInflectionEntry` de `flashods/app.js`.
 - Dépendances partagées : `../data.js`, `../shared/dict-core.js`, `../blackscrab/dict.js` (fiche définition).
 - Version : `sequods/version.js` (`SEQUODS_VER`, `SEQUODS_CACHE` = `sequods-v{majeur*100+mineur}`), même valeur que `CACHE_NAME` dans `sequods/sw.js`. Progression en localStorage uniquement (pas de synchro Firestore).
 

@@ -1,2 +1,2 @@
-const SEQUODS_VER = "1.00";
-const SEQUODS_CACHE = "sequods-v100";
+const SEQUODS_VER = "1.01";
+const SEQUODS_CACHE = "sequods-v101";
