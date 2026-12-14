@@ -1117,12 +1117,18 @@ function _getWantsSlashSet(){
   for(let i=0;i<C.length;i++){
     const c=C[i]; if(!byCanon.has(c)) byCanon.set(c,[i]); else byCanon.get(c).push(i);
   }
+  // getNormToE/F n'existent que dans METHODS (themods.js) : ailleurs
+  // (BlackScrab, FLASHODS, QUIZODS, SEQUODS) on lit e[i]/f[i] directement.
+  // Sans ce repli, le premier openDef() de la session levait une erreur.
+  const hasNorm = typeof getNormToE==="function" && typeof getNormToF==="function";
+  const eOf = i => (hasNorm ? getNormToE()[C[i]] : E[i]) || '';
+  const fOf = i => (hasNorm ? getNormToF()[C[i]] : F[i]) || '';
   for(const [canon,idxs] of byCanon){
     if(canon.endsWith('MENT')) continue;
-    if(idxs.some(i=>(getNormToE()[C[i]]||'').includes('/'))) continue;
+    if(idxs.some(i=>eOf(i).includes('/'))) continue;
     let hasInvar=false, hasVar=false;
     for(const i of idxs){
-      const f=getNormToF()[C[i]]||'';
+      const f=fOf(i);
       if(_INVAR.test(f)) hasInvar=true;
       if(_VAR.test(f)) hasVar=true;
     }
