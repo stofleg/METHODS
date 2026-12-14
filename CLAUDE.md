@@ -16,7 +16,7 @@
 - Auth : Firestore REST API (pas de SDK Firebase)
 
 ## Versionnage
-- Version courante : **v5.39**
+- Version courante : **v5.40**
 - Badge version : `#version-badge` dans index.html
 - CACHE_NAME suit le schéma `methods-v{majeur*100+mineur}` (ex. v4.0 → methods-v400)
 - À chaque release : bumper `CACHE_NAME` dans `sw.js` + `CURRENT_CACHE` + `#version-badge` dans `index.html`
@@ -25,7 +25,7 @@
 - PWA dans `blackscrab/` avec son propre `sw.js` et `manifest.json`
 - Dépendances partagées depuis le parent : `../data.js` (SEQODS_DATA pour les définitions), `../ods_data.js`
 - Icônes propres : `blackscrab/icon-192.png`, `blackscrab/icon-512.png` (générées depuis `icon.svg`)
-- Version courante : **v1.54**
+- Version courante : **v1.55**
 - Badge version : `#version-badge` dans `blackscrab/index.html`
 - CACHE_NAME suit le schéma `blackscrab-v{majeur*100+mineur}` (ex. v1.16 → blackscrab-v116)
 - À chaque release : bumper `CACHE_NAME` dans `blackscrab/sw.js` + `CURRENT_CACHE` + `#version-badge` dans `blackscrab/index.html`
@@ -44,6 +44,7 @@
 ## SEQUODS (sous-app)
 - PWA dans `sequods/`, déclinaison de FLASHODS : une séquence de 3 ou 4 lettres s'affiche, il faut trouver l'unique entrée qui la contient (Trouvé / Abandon).
 - Liste des séquences précalculée dans `sequods/seq_data.js` par `node scripts/gen_sequods_data.js` (à relancer seulement si `data.js` change) : séquences qu'aucune forme jouable ne contient hors l'entrée cible et ses flexions. Le mot que forme la séquence elle-même ne compte pas comme réponse (WAX, contenue seulement dans WAX, est exclue ; BUZZ → BUZZER est proposée). Réutilise le filtre `isMereInflectionEntry` de `flashods/app.js`.
+- Recherche de tirage (🔍) : lettres du tirage, `?` = une lettre en plus (un par lettre), `*` = zéro ou plusieurs lettres en plus ; cherche dans toutes les formes jouables (`d[]`), 300 mots affichés au plus par longueur ; un mot touché ouvre `openDef()`.
 - Dépendances partagées : `../data.js`, `../shared/dict-core.js`, `../blackscrab/dict.js` (fiche définition).
 - Version : `sequods/version.js` (`SEQUODS_VER`, `SEQUODS_CACHE` = `sequods-v{majeur*100+mineur}`), même valeur que `CACHE_NAME` dans `sequods/sw.js`. Progression en localStorage uniquement (pas de synchro Firestore).
 

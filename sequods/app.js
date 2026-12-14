@@ -256,6 +256,120 @@ function endScreen(){
   m.appendChild(e);
 }
 
+/* ── Recherche de tirage ──
+   Les lettres tapées doivent toutes figurer dans le mot :
+     AEINRST   → mots de 7 lettres formés exactement de ces lettres
+     AEINRST?  → une lettre en plus (un ? par lettre ajoutée)
+     AEINRST*  → autant de lettres en plus qu'on veut (zéro ou davantage)
+   Toutes les formes jouables sont cherchées (data.js d[]), pas seulement les
+   entrées ; un mot touché ouvre sa fiche (lemme si c'est une forme fléchie). */
+let srchBuf="";
+let _byLen=null;   // longueur -> formes jouables triées
+function wordsByLen(){
+  if(_byLen) return _byLen;
+  _byLen=[];
+  for(const w of window.SEQODS_DATA.d) (_byLen[w.length]||(_byLen[w.length]=[])).push(w);
+  _byLen.forEach(a=>a&&a.sort());
+  return _byLen;
+}
+let _entrySet=null;
+const isEntry=w=>(_entrySet||(_entrySet=new Set(window.SEQODS_DATA.c))).has(w);
+
+function solveRack(q){
+  const letters=q.replace(/[^A-Z]/g,""), jokers=(q.match(/\?/g)||[]).length, star=q.includes("*");
+  const n=letters.length, B=wordsByLen();
+  const need=new Int8Array(26); for(const c of letters) need[c.charCodeAt(0)-65]++;
+  const tmp=new Int8Array(26), groups=[];
+  const maxL=star ? B.length-1 : n+jokers;
+  for(let L=n+jokers; L<=maxL; L++){
+    const hits=[];
+    for(const w of B[L]||[]){
+      tmp.set(need); let used=0;
+      for(let i=0;i<L;i++){ const k=w.charCodeAt(i)-65; if(tmp[k]>0){ tmp[k]--; used++; } }
+      if(used===n) hits.push(w);
+    }
+    if(hits.length) groups.push({L, extra:L-n, words:hits});
+  }
+  return {letters, groups};
+}
+// Lettres du mot qui ne viennent pas du tirage (les « rajouts »), triées
+function extraLetters(w, letters){
+  const t=new Int8Array(26); for(const c of letters) t[c.charCodeAt(0)-65]++;
+  let x=""; for(const c of w){ const k=c.charCodeAt(0)-65; if(t[k]>0) t[k]--; else x+=c; }
+  return [...x].sort().join("");
+}
+
+const SHOW_MAX=300;   // mots affichés par longueur (au-delà : « et N autres »)
+function updateSrchDisp(){
+  const d=document.getElementById("search-disp"); if(!d) return;
+  d.innerHTML="";
+  for(const c of srchBuf) d.appendChild(el("span", /[?*]/.test(c)?"s-wild":null, c));
+}
+function doRackSearch(){
+  const res=document.getElementById("search-res"); if(!res) return;
+  res.innerHTML=""; res.scrollTop=0;
+  const nLetters=srchBuf.replace(/[^A-Z]/g,"").length;
+  if(nLetters<2){
+    res.appendChild(el("div","search-help",
+      "Tape les lettres du tirage.\n? = une lettre en plus (un ? par lettre).\n* = autant de lettres en plus qu'on veut.\nTouche un mot pour sa définition."));
+    return;
+  }
+  const {letters, groups}=solveRack(srchBuf);
+  const total=groups.reduce((s,g)=>s+g.words.length,0);
+  if(!total){ res.appendChild(el("div","search-msg no","✗ aucun mot")); return; }
+  res.appendChild(el("div","search-msg ok", total+" mot"+(total>1?"s":"")));
+  const showExtra=/[?*]/.test(srchBuf);
+  for(const g of groups){
+    const sec=el("div","s-grp");
+    const head=el("div","s-grp-h");
+    head.appendChild(el("span",null,g.L+" lettres"));
+    head.appendChild(el("span","s-grp-n",(g.extra?"+"+g.extra+" · ":"")+g.words.length));
+    sec.appendChild(head);
+    const box=el("div","s-words");
+    g.words.slice(0,SHOW_MAX).forEach(w=>{
+      const a=el("button","s-word"+(isEntry(w)?"":" form"));
+      a.appendChild(document.createTextNode(w));
+      if(showExtra && g.extra) a.appendChild(el("span","s-plus","+"+extraLetters(w,letters)));
+      a.addEventListener("click",()=>{ try{ openDef(w); }catch(e){} });
+      box.appendChild(a);
+    });
+    if(g.words.length>SHOW_MAX) box.appendChild(el("span","s-more","et "+(g.words.length-SHOW_MAX)+" autres"));
+    sec.appendChild(box);
+    res.appendChild(sec);
+  }
+}
+function openSearch(){
+  srchBuf=""; updateSrchDisp(); doRackSearch();
+  document.getElementById("search-ov").classList.add("open");
+}
+function closeSearch(){ document.getElementById("search-ov").classList.remove("open"); }
+function searchKey(k){
+  if(k==="CLR") srchBuf="";
+  else if(k==="DEL") srchBuf=srchBuf.slice(0,-1);
+  else if(srchBuf.length>=15) return;
+  else if(k==="*"){ if(srchBuf.includes("*")) return; srchBuf+="*"; }
+  else if(k==="?" || /^[A-Z]$/.test(k)) srchBuf+=k;
+  else return;
+  updateSrchDisp(); doRackSearch();
+}
+function wireSearch(){
+  document.getElementById("btn-search").addEventListener("click",openSearch);
+  document.getElementById("search-close").addEventListener("click",closeSearch);
+  const kb=document.getElementById("search-kb");
+  const press=e=>{ const b=e.target.closest(".skk"); if(!b) return; e.preventDefault(); searchKey(b.dataset.k); };
+  kb.addEventListener("touchstart",press,{passive:false});
+  kb.addEventListener("mousedown",press);
+  // Clavier physique (ordinateur)
+  document.addEventListener("keydown",e=>{
+    if(!document.getElementById("search-ov").classList.contains("open")) return;
+    if(document.getElementById("def-modal")?.classList.contains("open")) return;   // Échap ferme d'abord la fiche
+    if(e.key==="Backspace"){ e.preventDefault(); searchKey("DEL"); return; }
+    if(e.key==="Escape"){ e.preventDefault(); closeSearch(); return; }
+    if(e.key==="?" || e.key==="*"){ e.preventDefault(); searchKey(e.key); return; }
+    if(/^[a-zA-Z]$/.test(e.key)) searchKey(e.key.toUpperCase());
+  });
+}
+
 function init(){
   if(!window.SEQODS_DATA || !window.SEQUODS_DATA){
     $home().innerHTML="<p style='color:var(--red);padding:20px'>Données introuvables.</p>"; return;
@@ -264,6 +378,7 @@ function init(){
   buildData();
   if(typeof wireDefModal==="function") wireDefModal();
   document.getElementById("btn-home").addEventListener("click",showHome);
+  wireSearch();
   showHome();
 }
 document.addEventListener("DOMContentLoaded", init);

@@ -1,7 +1,7 @@
 'use strict';
 
 /* ══ Service Worker SEQUODS — network-first (mise à jour fiable du PWA) ══ */
-const CACHE_NAME = "sequods-v101";
+const CACHE_NAME = "sequods-v102";
 
 self.addEventListener('install', e => { e.waitUntil(self.skipWaiting()); });
 
